@@ -1,6 +1,7 @@
 # Build output
 /build/
 /out/
+/dist/release/
 CMakeUserPresets.json
 *.log
 __pycache__/

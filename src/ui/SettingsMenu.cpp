@@ -3,6 +3,7 @@
 #include "Settings.h"
 #include "runtime/ActionLinks.h"
 #include "runtime/InputSink.h"
+#include <cstring>
 
 namespace AnimationInjector::SettingsMenu {
 namespace {
@@ -46,31 +47,40 @@ void Change(const SettingItem& item, float value) {
 void Save(const SettingItem& item) {
     SKSE::GetTaskInterface()->AddTask([&item] { FrameworkSettings::Get().Save(item); });
 }
+std::string TranslateChoices(const char* choices) {
+    std::string result;
+    for (const char* text = choices; *text; text += std::strlen(text) + 1) {
+        result += _T(text);
+        result.push_back('\0');
+    }
+    return result;
+}
 void Render() {
     const auto& settings = FrameworkSettings::Get();
     for (const auto& item : FrameworkSettings::Items()) {
-        if (item.group) api.SeparatorText(item.group);
+        if (item.group) api.SeparatorText(_T(item.group));
         const float value = settings.Value(item);
         if (item.choices) {
             int choice = static_cast<int>(value);
-            if (api.Combo(item.label, &choice, item.choices, -1)) {
+            if (api.Combo(_T(item.label), &choice, TranslateChoices(item.choices).c_str(), -1)) {
                 Change(item, static_cast<float>(choice));
                 Save(item);
             }
         } else if (item.IsFlag()) {
             bool on = value != 0.0f;
-            if (api.Checkbox(item.label, &on)) {
+            if (api.Checkbox(_T(item.label), &on)) {
                 Change(item, on ? 1.0f : 0.0f);
                 Save(item);
             }
         } else {
             float number = value;
-            if (api.SliderFloat(item.label, &number, item.min, item.max, "%.2f s", kAlwaysClamp)) Change(item, number);
+            if (api.SliderFloat(_T(item.label), &number, item.min, item.max, _T("%.2f s"), kAlwaysClamp))
+                Change(item, number);
             if (api.IsItemDeactivatedAfterEdit()) Save(item);  // once let go, not at every step
         }
-        if (api.IsItemHovered(0)) api.SetTooltip("%s", item.help);
+        if (api.IsItemHovered(0)) api.SetTooltip("%s", _T(item.help));
     }
-    api.TextDisabled("%s", "* Applies after restarting the game");
+    api.TextDisabled("%s", _T("* Applies after restarting the game"));
 }
 }
 
@@ -82,7 +92,7 @@ void ApplyPressTiming() {
 }
 void Register() {
     if (!api.Load()) return;
-    api.AddSectionItem("Animation Injector/Settings", Render);
+    api.AddSectionItem(_T("Animation Injector/Settings"), Render);
     logger::info("[Menu] settings page added to SKSE Menu Framework");
 }
 }  // namespace AnimationInjector::SettingsMenu

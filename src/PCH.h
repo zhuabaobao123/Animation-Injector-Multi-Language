@@ -17,5 +17,9 @@
 // CommonLibSSE-NG 헤더 다음에 (REX 충돌 방지)
 #include <Windows.h>
 
+#include "Localization.h"
+
 using namespace std::literals;
 namespace logger = SKSE::log;
+
+#define _T(s) Localization::Translate(s)

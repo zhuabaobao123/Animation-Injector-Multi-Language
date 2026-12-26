@@ -71,6 +71,10 @@ std::string Grouped(std::size_t value) {
         text.insert(static_cast<std::size_t>(i), ",");
     return text;
 }
+template <class... Args>
+std::string FormatText(const char* format, Args&&... args) {
+    return std::vformat(_T(format), std::make_format_args(args...));
+}
 std::string Html(const char* text, int size, const char* color, bool right = false) {
     return std::format("<p align='{}'><font face='$EverywhereFont' size='{}' color='{}'>{}</font></p>",
         right ? "right" : "left", size, color, text);
@@ -125,9 +129,9 @@ public:
         }
         Place(progress.track, kPad, 20);
         Place(progress.bar, kPad, 20);
-        title.SetTextHTML(Html("Animation Injector", 11, "#F3F4F5").c_str());
-        rows[0].name = "Graph";
-        rows[1].name = "Animations";
+        title.SetTextHTML(Html(_T("Animation Injector"), 11, "#F3F4F5").c_str());
+        rows[0].name = _T("Graph");
+        rows[1].name = _T("Animations");
         root.Invoke("stop");
         uiMovie->SetVisible(false);
         ready = true;
@@ -229,9 +233,9 @@ private:
         const auto shown = state.total - state.cancelled;
         // Stalled: given up on after nothing finished for a while (core/LoadingProgressModel.h kStallLimit).
         const auto progressText = state.pending   ? std::format("{} / {}", state.ready, shown)
-                                  : state.failed  ? std::format("{} failed", state.failed)
-                                  : state.stalled ? std::format("{} not ready", state.stalled)
-                                                  : std::string("Ready");
+                                  : state.failed  ? FormatText("{} failed", state.failed)
+                                  : state.stalled ? FormatText("{} not ready", state.stalled)
+                                                  : std::string(_T("Ready"));
         count.SetTextHTML(
             Html(progressText.c_str(), 10, state.failed || state.stalled ? "#E9BE7A" : "#D2D7DC", true).c_str());
         Fill(progress.bar, kProgressColor, state.Fraction());
@@ -275,7 +279,8 @@ private:
         row.label.SetTextHTML(Html(row.name, 10, "#B4B2A9").c_str());
         Place(row.label, kPad - 2, y - 2);
         const auto value =
-            extended ? Grouped(usage.used) + " nodes" : Grouped(usage.used) + " / " + Grouped(usage.limit) + " nodes";
+            extended ? Grouped(usage.used) + " " + _T("nodes")
+                     : Grouped(usage.used) + " / " + Grouped(usage.limit) + " " + _T("nodes");
         row.value.SetTextHTML(Html(value.c_str(), 10, text, true).c_str());
         Place(row.value, kPad - 2, y - 2);
         if (extended) {
@@ -283,7 +288,7 @@ private:
             const double labelWidth =
                 row.label.GetMember("textWidth", &width) && width.IsNumber() ? width.GetNumber() : 22;
             // A text field's own background fills its whole line box: the tag gets a box drawn to the text.
-            graph.tag.SetTextHTML(Html("extended", 8, "#CECBF6").c_str());
+            graph.tag.SetTextHTML(Html(_T("extended"), 8, "#CECBF6").c_str());
             RE::GFxValue tagWidth, tagHeight;
             const double w =
                 graph.tag.GetMember("textWidth", &tagWidth) && tagWidth.IsNumber() ? tagWidth.GetNumber() : 30;
@@ -310,9 +315,10 @@ private:
         Fill(graph.over, extended ? kExtendedColor : kShortColor,
             (std::min<double>(usage.used, span) - static_cast<double>(usage.limit)) / span);
         SetShown(graph.over, true);
-        const auto line = extended ? std::format("vanilla {} | state machines {} / {}", Grouped(usage.limit),
-                                         Grouped(usage.machinesUsed), Grouped(usage.machinesLimit))
-                                   : std::string("actions left out | renumbering unavailable");
+        const auto line =
+            extended ? FormatText("vanilla {} | state machines {} / {}", Grouped(usage.limit),
+                           Grouped(usage.machinesUsed), Grouped(usage.machinesLimit))
+                     : std::string(_T("actions left out | renumbering unavailable"));
         graph.sub.SetTextHTML(Html(line.c_str(), 8, extended ? "#888780" : "#F09595").c_str());
         Place(graph.sub, kPad - 2, y + 17);
         SetShown(graph.sub, true);

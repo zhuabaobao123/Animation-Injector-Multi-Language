@@ -341,7 +341,7 @@ std::string KeyLabel(QteKey key) {
         {57, "Space"}, {28, "Enter"}, {256, "LMB"}, {257, "RMB"}, {258, "MMB"}};
     for (auto [code, name] : labels)
         if (code == key.key) text = name;
-    if (text.empty() && key.key) text = "Key " + std::to_string(key.key);
+    if (text.empty() && key.key) text = std::string(_T("Key ")) + std::to_string(key.key);
     if (key.gamepad) {
         if (!text.empty()) text += " / ";
         const char* label = nullptr;
@@ -349,7 +349,7 @@ std::string KeyLabel(QteKey key) {
                  {512u, "RB"}, {1u, "Up"}, {2u, "Down"}, {4u, "Left"}, {8u, "Right"}, {16u, "Start"}, {32u, "Back"},
                  {64u, "LS"}, {128u, "RS"}, {9u, "LT"}, {10u, "RT"}})
             if (code == key.gamepad) label = name;
-        text += "Pad ";
+        text += _T("Pad ");
         text += label ? label : std::to_string(key.gamepad);
     }
     return text;
@@ -642,14 +642,14 @@ private:
                 return;
             }
             char text[256];
-            const char* state = slot.lastOutcome == QteOutcome::Perfect   ? "PERFECT"
-                                : slot.lastOutcome == QteOutcome::Success ? "SUCCESS"
-                                : slot.lastOutcome == QteOutcome::Failure ? "FAILED"
+            const char* state = slot.lastOutcome == QteOutcome::Perfect   ? _T("PERFECT")
+                                : slot.lastOutcome == QteOutcome::Success ? _T("SUCCESS")
+                                : slot.lastOutcome == QteOutcome::Failure ? _T("FAILED")
                                 : v.spec.type == QteType::HoldRelease
-                                    ? (slot.lastHolding ? "RELEASE IN TARGET" : "HOLD, THEN RELEASE")
-                                : v.spec.type == QteType::RapidPress  ? "TAP REPEATEDLY"
-                                : v.spec.type == QteType::KeySequence ? "PRESS IN ORDER"
-                                                                      : "PRESS IN TARGET";
+                                    ? (slot.lastHolding ? _T("RELEASE IN TARGET") : _T("HOLD, THEN RELEASE"))
+                                : v.spec.type == QteType::RapidPress  ? _T("TAP REPEATEDLY")
+                                : v.spec.type == QteType::KeySequence ? _T("PRESS IN ORDER")
+                                                                      : _T("PRESS IN TARGET");
             if (slot.lastOutcome == QteOutcome::None &&
                 (v.spec.type == QteType::RapidPress || v.spec.type == QteType::KeySequence))
                 std::snprintf(text, sizeof(text),

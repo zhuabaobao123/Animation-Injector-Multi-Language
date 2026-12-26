@@ -121,6 +121,7 @@ find_package(fmt    CONFIG REQUIRED)
 find_package(spdlog CONFIG REQUIRED)
 find_package(xbyak  CONFIG REQUIRED)
 find_package(pugixml CONFIG REQUIRED)   # XML declaration parser
+find_package(RapidJSON CONFIG REQUIRED) # Localization JSON reader
 
 include(FetchContent)
 # --- CommonLibSSE-NG ---
@@ -342,12 +343,12 @@ target_include_directories(AnimationInjectorRecoveryLocomotionTests PRIVATE src)
 target_compile_features(AnimationInjectorRecoveryLocomotionTests PRIVATE cxx_std_20)
 target_compile_definitions(${PROJECT_NAME} PRIVATE SKSE_SUPPORT_XBYAK UNICODE _UNICODE NOMINMAX WIN32_LEAN_AND_MEAN)
 target_precompile_headers(${PROJECT_NAME} PRIVATE src/PCH.h)
-target_link_libraries(${PROJECT_NAME} PRIVATE CommonLibSSE::CommonLibSSE xbyak::xbyak pugixml::pugixml)
+target_link_libraries(${PROJECT_NAME} PRIVATE CommonLibSSE::CommonLibSSE xbyak::xbyak pugixml::pugixml rapidjson)
 set_target_properties(${PROJECT_NAME} PROPERTIES OUTPUT_NAME "AnimationInjector" PREFIX "" SUFFIX ".dll")
 
 # Keep optimized builds symbolized so runtime crash reports can resolve our frames.
 if(MSVC)
-    target_compile_options(${PROJECT_NAME} PRIVATE "$<$<CONFIG:Release>:/Zi>")
+    target_compile_options(${PROJECT_NAME} PRIVATE /utf-8 "$<$<CONFIG:Release>:/Zi>")
     target_link_options(${PROJECT_NAME} PRIVATE
         "$<$<CONFIG:Release>:/DEBUG:FULL>"
         "$<$<CONFIG:Release>:/OPT:REF>"

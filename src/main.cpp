@@ -177,6 +177,7 @@ SKSEPluginLoad(const SKSE::LoadInterface* a_skse) {
     SKSE::Init(a_skse, false);
     AnimationInjector::MainThread::Capture();
     SetupLog();
+    Localization::Load();
     logger::info("AnimationInjector {} (format 6 only, no older forms) loaded (runtime {})", AI_VERSION_STRING,
         REL::Module::get().version().string());
     BeginStartupRecord();
